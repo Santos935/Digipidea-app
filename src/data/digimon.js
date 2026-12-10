@@ -7,6 +7,7 @@ import { areas } from './areas';
 import { tsEvolutions } from './tsEvolutions';
 import { csChapters, hmDigimonLocations } from './csStory';
 import { armorHybrid } from './tsItems';
+import { csMoves } from './csMoves';
 
 const db = {};
 function add(name, game, note, extra = {}) {
@@ -66,6 +67,10 @@ tsEvolutions.forEach(([name, , , to]) => to.forEach((t) => {
     e.to = e.to || [];
   }
 }));
+Object.entries(csMoves).forEach(([n, mv]) => {
+  add(n, 'CS');
+  db[n.toLowerCase()].csMoves = mv;
+});
 export const STAGES = STAGE_ORDER;
 
 export const digidex = Object.values(db).sort((a, b) => a.name.localeCompare(b.name));

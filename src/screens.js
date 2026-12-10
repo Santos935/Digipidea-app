@@ -61,6 +61,10 @@ export function Home({ go }) {
         </Card>
       </Section>
 
+      <Card onPress={() => go('about')}>
+        <Text style={font.h3}>ℹ️ About & sources ›</Text>
+        <Text style={font.small}>Digipidea v1.7 · what's covered and where the info comes from</Text>
+      </Card>
       <Text style={[font.small, { textAlign: 'center', marginTop: 10 }]}>
         Fan-made guide. Not affiliated with Bandai Namco. Digimon is a trademark of its owners.
       </Text>
@@ -116,6 +120,37 @@ export function Game({ game, go }) {
             </View>
           </Card>
         ))}
+      </Section>
+    </View>
+  );
+}
+
+export function About() {
+  return (
+    <View>
+      <Text style={font.h1}>About Digipidea</Text>
+      <Section title="What's covered">
+        <Card>
+          {[
+            'Time Stranger: 42-mission walkthrough, 50+ bosses, 13 areas with Digimon & chests, all 20 Outer Dungeons with win guides, Ultimate Battles, card battle, Digi-Eggs & Spirits, DLC, 100% checklist, digivolution tree for ~420 Digimon.',
+            'Cyber Sleuth: Prologue + 20 chapter walkthrough, bosses, Digimon per area, moves for 77 Digimon.',
+            "Hacker's Memory: 18-chapter list with key tips, starters, missables, Memory Spinner tips.",
+          ].map((x, i) => <Bullet key={i}>{x}</Bullet>)}
+        </Card>
+      </Section>
+      <Section title="Not included yet">
+        <Card accent={C.warn}>
+          {[
+            'Exact stat requirements for every Time Stranger digivolution (the game shows them on the Digivolve screen).',
+            'Per-Digimon move lists for Time Stranger.',
+            "Full step-by-step guides for Hacker's Memory chapters 3–18.",
+          ].map((x, i) => <Bullet key={i} color={C.warn}>{x}</Bullet>)}
+        </Card>
+      </Section>
+      <Section title="Sources">
+        <Card>
+          <Text style={font.body}>Compiled and rewritten from community guides: Game8, NightlyGamingBinge, Wikimon, PCGamesN, Insider Gaming, DBLTAP, Bloxodes and player reports (GameFAQs, PSNProfiles). When guides disagreed, the app says so.</Text>
+        </Card>
       </Section>
     </View>
   );
@@ -262,7 +297,7 @@ export function Chapters({ game }) {
         >
           {c.steps ? c.steps.map((st, i) => (
             <View key={i} style={s.step}><Text style={s.stepNum}>{i + 1}</Text><Text style={[font.body, { flex: 1 }]}>{st}</Text></View>
-          )) : <Note color={C.ice}>Detailed steps for this chapter are coming in a later update. Follow the red (story) case on the board.</Note>}
+          )) : <Note color={C.ice}>Follow the red (story) case on the case board. Red cases are the main story; blue, yellow and green ones are optional.</Note>}
           {c.tips ? c.tips.map((tp, i) => <Bullet key={i} color={C.gold}>{tp}</Bullet>) : null}
           {c.bosses ? (
             <View style={{ marginTop: 6 }}>
@@ -339,7 +374,7 @@ export function Bosses({ focus }) {
               <Text style={{ color: C.gold, fontWeight: '800' }}>Weak to: </Text>{b.weak}
             </Text>
           ) : null}
-          {b.tips ? b.tips.map((t, i) => <Bullet key={i}>{t}</Bullet>) : <Note>Strategy coming in an update.</Note>}
+          {b.tips ? b.tips.map((t, i) => <Bullet key={i}>{t}</Bullet>) : <Note>Use Analyze at the start of the fight to check its weaknesses.</Note>}
         </Expand>
       ))}
     </View>
@@ -533,6 +568,13 @@ export function DigimonDetail({ name, go }) {
           </Card>
         ))}
       </Section>
+      {d.csMoves ? (
+        <Section title="Moves (Cyber Sleuth & Hacker's Memory)">
+          <Card accent={C.ice}>
+            {d.csMoves.map((m, i) => <Bullet key={m} color={i === 0 ? C.gold : C.ice}>{m}{i === 0 ? '  ★ signature' : ''}</Bullet>)}
+          </Card>
+        </Section>
+      ) : null}
       {d.from || d.to ? (
         <Section title="Digivolutions (Time Stranger)">
           <Card accent={C.ice}>
@@ -542,7 +584,7 @@ export function DigimonDetail({ name, go }) {
             <EvoChips names={d.to} go={go} />
           </Card>
           {d.req ? <Note color={C.gold}>Requirement: {d.req}</Note> : null}
-          <Note color={C.ice}>Exact requirements (level, stats, Agent Rank, personality) show in-game on the Digivolve screen. They'll be added here in a later update.</Note>
+          <Note color={C.ice}>Exact level and stat requirements show in-game on the Digivolve screen when you select this Digimon.</Note>
         </Section>
       ) : null}
 
