@@ -44,17 +44,20 @@ jobs:
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk Digipidea-v1.0.${{ github.run_number }}.apk
+        run: |
+          V=$(node -p "require('./app.json').expo.version")
+          echo "V=$V" >> $GITHUB_ENV
+          cp android/app/build/outputs/apk/release/app-release.apk Digipidea-v$V.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Digipidea v1.0.${{ github.run_number }}
-          files: Digipidea-v1.0.${{ github.run_number }}.apk
+          tag_name: v${{ env.V }}-build${{ github.run_number }}
+          name: Digipidea v${{ env.V }}
+          files: Digipidea-v${{ env.V }}.apk
           body: |
             ## Install on your Android phone
-            1. Tap **Digipidea-v1.0.${{ github.run_number }}.apk** below to download it.
+            1. Tap **Digipidea-v${{ env.V }}.apk** below to download it.
             2. Open the file. If Android asks, allow installs from your browser ("Install unknown apps").
             3. Tap **Install** (or **Update** if you have an older version).
 

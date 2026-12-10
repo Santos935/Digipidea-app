@@ -4,12 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { C } from './src/theme';
 import {
-  Home, Game, ComingSoon, Starters, Walkthrough, Bosses, Dungeons, Cards, Checklist, Dlc, Digidex, DigimonDetail,
+  Home, Game, ComingSoon, Starters, Walkthrough, Bosses, Cards, Checklist, Dlc, Digidex, DigimonDetail,
 } from './src/screens';
+import { DungeonCenter, DungeonDetail, DungeonType, UltimateBattles } from './src/dungeonScreens';
 
 const SCREENS = {
   home: Home, game: Game, soon: ComingSoon, starters: Starters, walkthrough: Walkthrough, bosses: Bosses,
-  dungeons: Dungeons, cards: Cards, checklist: Checklist, dlc: Dlc, digidex: Digidex, digimon: DigimonDetail,
+  dungeons: DungeonCenter, dungeon: DungeonDetail, dungeonType: DungeonType, ultimateBattles: UltimateBattles, cards: Cards, checklist: Checklist, dlc: Dlc, digidex: Digidex, digimon: DigimonDetail,
 };
 
 export default function App() {

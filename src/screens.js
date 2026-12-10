@@ -4,8 +4,7 @@ import { C, font } from './theme';
 import { Card, Section, Bullet, Badge, DlcBadge, Expand, Check, Progress, Note } from './ui';
 import { useChecked } from './storage';
 import {
-  tsOverview, tsStarters, tsMissions, tsBosses, tsDungeonTypes, tsDungeons, tsDungeonOrder,
-  tsSpecialDungeons, tsCardBattle, tsChecklist,
+  tsOverview, tsStarters, tsMissions, tsBosses, tsCardBattle, tsChecklist,
 } from './data/timeStranger';
 import { tsDlc, tsDlcNote } from './data/dlc';
 import { csOverview, csStarters, hmOverview, hmStarters } from './data/cyberSleuth';
@@ -29,6 +28,13 @@ export function Home({ go }) {
         <Text style={[font.body, { color: C.ice }]}>Your guide to Cyber Sleuth, Hacker's Memory & Time Stranger</Text>
       </View>
 
+      <Pressable onPress={() => go('dungeons')} style={s.dcCard}>
+        <Text style={s.dcKicker}>TIME STRANGER · 100% HELPER</Text>
+        <Text style={s.dcTitle}>🌀 Dungeon Center</Text>
+        <Text style={[font.body, { color: C.ice }]}>All 20 Outer Dungeons with step-by-step win guides, bosses, bonus crystals and the Problem Solver achievement.</Text>
+        <Text style={s.dcGo}>Open ›</Text>
+      </Pressable>
+
       <Section title="Games">
         {['TS', 'CS', 'HM'].map((g) => (
           <Card key={g} accent={GAMES[g].color} onPress={() => go('game', { game: g })}>
@@ -46,10 +52,6 @@ export function Home({ go }) {
         <Card onPress={() => go('checklist')} accent={C.gold}>
           <Text style={font.h3}>🏆 Time Stranger 100% checklist</Text>
           <Text style={font.small}>Track your completion. Saved on your phone</Text>
-        </Card>
-        <Card onPress={() => go('dungeons')} accent={C.ice}>
-          <Text style={font.h3}>🌀 Outer Dungeons</Text>
-          <Text style={font.small}>All 20, where they are, how to clear them, rewards</Text>
         </Card>
       </Section>
 
@@ -70,7 +72,7 @@ export function Game({ game, go }) {
           ['starters', '🐾 Starter partners'],
           ['walkthrough', '📜 Walkthrough (42 missions)'],
           ['bosses', '⚔️ Bosses & weaknesses'],
-          ['dungeons', '🌀 Outer Dungeons'],
+          ['dungeons', '🌀 Dungeon Center (all 20 + super bosses)'],
           ['cards', '🃏 Card Battle (JUCG)'],
           ['checklist', '🏆 100% checklist'],
           ['dlc', '💠 DLC Digimon'],
@@ -220,78 +222,6 @@ export function Bosses({ focus }) {
   );
 }
 
-/* ---------------- Dungeons ---------------- */
-export function Dungeons() {
-  const [done, toggle] = useChecked('ts-dungeons');
-  const [view, setView] = useState('type');
-  const byId = Object.fromEntries(tsDungeons.map((d) => [d.id, d]));
-  const list = view === 'order' ? tsDungeonOrder.map((id) => byId[id]) : tsDungeons;
-  return (
-    <View>
-      <Text style={font.h1}>Outer Dungeons</Text>
-      <Text style={[font.body, { marginVertical: 10 }]}>
-        Optional challenge portals that unlock once you reach the Digital World. Clearing all 20 is needed for 100% and the "Problem Solver" trophy. Each one rewards money, items and a rare Digimon.
-      </Text>
-      <Progress value={done.size} total={tsDungeons.length} />
-
-      <Section title="How each type works">
-        {tsDungeonTypes.map((t) => (
-          <Card key={t.type}>
-            <Text style={font.h3}>{t.type}</Text>
-            <Text style={[font.body, { marginTop: 4 }]}>{t.how}</Text>
-          </Card>
-        ))}
-      </Section>
-
-      <Section title="All dungeons">
-        <View style={s.tabs}>
-          {[['type', 'By type'], ['order', 'Suggested order']].map(([k, l]) => (
-            <Pressable key={k} onPress={() => setView(k)} style={[s.tab, view === k && s.tabOn]}>
-              <Text style={[s.tabText, view === k && { color: C.bg }]}>{l}</Text>
-            </Pressable>
-          ))}
-        </View>
-        {list.map((d, i) => (
-          <Expand
-            key={d.id}
-            accent={done.has(d.id) ? C.gold : C.border}
-            title={
-              <View>
-                {view === 'order' ? <Text style={[font.small, { color: C.gold }]}>#{i + 1}</Text> : null}
-                <Text style={font.h3}>{d.name}</Text>
-                <Text style={font.small}>Reward Digimon: {d.reward}</Text>
-              </View>
-            }
-          >
-            <Text style={font.body}><Text style={s.label}>Where: </Text>{d.where}</Text>
-            {d.access ? <Text style={[font.body, { marginTop: 6 }]}><Text style={s.label}>How to get there: </Text>{d.access}</Text> : null}
-            <Text style={[font.body, { marginTop: 6 }]}>
-              <Text style={s.label}>How to clear: </Text>
-              {tsDungeonTypes.find((t) => t.type.toLowerCase().includes(d.type.toLowerCase().split(' ')[0]))?.how}
-            </Text>
-            <Check checked={done.has(d.id)} onToggle={() => toggle(d.id)}>Cleared</Check>
-          </Expand>
-        ))}
-        <Note>
-          Guides disagree on a few locations and rewards (for example, one lists Speed is Victory 1 as Witchmon and 2 as Lalamon). If something doesn't match your game, trust what you see on the portal.
-        </Note>
-      </Section>
-
-      <Section title="Special">
-        {tsSpecialDungeons.map((d) => (
-          <Card key={d.name} accent={d.dlc ? C.dlc : C.violet}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
-              <Text style={[font.h3, { flex: 1 }]}>{d.name}</Text>
-              {d.dlc ? <DlcBadge /> : null}
-            </View>
-            <Text style={font.body}>{d.detail}</Text>
-          </Card>
-        ))}
-      </Section>
-    </View>
-  );
-}
-
 /* ---------------- Card battle ---------------- */
 export function Cards() {
   const cb = tsCardBattle;
@@ -353,7 +283,7 @@ export function Checklist({ go }) {
         </Section>
       ))}
       <Card onPress={() => go('dungeons')} accent={C.ice}>
-        <Text style={font.h3}>Track each Outer Dungeon ›</Text>
+        <Text style={font.h3}>Open the Dungeon Center ›</Text>
       </Card>
       <Note>Guides disagree on whether the 3 paid DLC Halls (EXP, Gold, Materials) count toward 100%. They're endless grinding rooms, so most players don't count them.</Note>
     </View>
@@ -459,6 +389,10 @@ export function DigimonDetail({ name }) {
 }
 
 const s = StyleSheet.create({
+  dcCard: { backgroundColor: C.cardHi, borderRadius: 22, padding: 20, marginBottom: 24, borderWidth: 2, borderColor: C.gold },
+  dcKicker: { color: C.gold, fontWeight: '900', letterSpacing: 2, fontSize: 11 },
+  dcTitle: { color: C.snow, fontWeight: '900', fontSize: 28, marginVertical: 6 },
+  dcGo: { color: C.gold, fontWeight: '900', marginTop: 10, fontSize: 16 },
   hero: {
     backgroundColor: C.card, borderRadius: 24, padding: 22, marginBottom: 24,
     borderWidth: 1, borderColor: C.border, overflow: 'hidden',
