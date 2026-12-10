@@ -8,7 +8,7 @@ import {
 } from './data/timeStranger';
 import { tsDlc, tsDlcNote } from './data/dlc';
 import { csOverview, csStarters, hmOverview, hmStarters } from './data/cyberSleuth';
-import { digidex, GAME_LABEL } from './data/digimon';
+import { digidex, GAME_LABEL, STAGES } from './data/digimon';
 
 export const GAMES = {
   TS: { overview: tsOverview, starters: tsStarters, color: C.gold },
@@ -321,15 +321,17 @@ export function Digidex({ game: initialGame, go }) {
   const [q, setQ] = useState('');
   const [game, setGame] = useState(initialGame || 'ALL');
   const [dlcOnly, setDlcOnly] = useState(false);
+  const [stage, setStage] = useState('ALL');
   const list = useMemo(
     () =>
       digidex.filter(
         (d) =>
           (game === 'ALL' || d.games.includes(game)) &&
+          (stage === 'ALL' || d.stage === stage) &&
           (!dlcOnly || d.dlc) &&
           d.name.toLowerCase().includes(q.trim().toLowerCase())
       ),
-    [q, game, dlcOnly]
+    [q, game, dlcOnly, stage]
   );
   return (
     <View>
@@ -351,14 +353,22 @@ export function Digidex({ game: initialGame, go }) {
           <Text style={[s.tabText, dlcOnly && { color: C.snow }]}>DLC only</Text>
         </Pressable>
       </View>
-      <Text style={[font.small, { marginBottom: 10 }]}>{list.length} Digimon · the full database grows with each update</Text>
+      <View style={[s.tabs, { flexWrap: 'wrap' }]}>
+        {['ALL', ...STAGES].map((k) => (
+          <Pressable key={k} onPress={() => setStage(k)} style={[s.tab, { paddingHorizontal: 10, paddingVertical: 5 }, stage === k && { backgroundColor: C.gold, borderColor: C.gold }]}>
+            <Text style={[s.tabText, { fontSize: 12, color: stage === k ? C.bg : C.gold }]}>{k === 'ALL' ? 'All stages' : k}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={[font.small, { marginBottom: 10 }]}>{list.length} Digimon</Text>
       {list.map((d) => (
         <Card key={d.name} onPress={() => go('digimon', { name: d.name })} accent={d.dlc ? C.dlc : C.blue}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={[font.h3, { flex: 1 }]}>{d.name}</Text>
             {d.dlc ? <DlcBadge /> : null}
           </View>
-          <View style={{ flexDirection: 'row', marginTop: 6 }}>
+          <View style={{ flexDirection: 'row', marginTop: 6, flexWrap: 'wrap' }}>
+            {d.stage ? <Badge label={d.stage} color={C.bg2} text={C.gold} /> : null}
             {d.games.map((g) => <Badge key={g} label={GAME_LABEL[g]} color={C.cardHi} text={GAMES[g].color} />)}
           </View>
         </Card>
@@ -367,7 +377,20 @@ export function Digidex({ game: initialGame, go }) {
   );
 }
 
-export function DigimonDetail({ name }) {
+function EvoChips({ names, go }) {
+  if (!names || !names.length) return <Text style={font.small}>None</Text>;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      {names.map((n) => (
+        <Pressable key={n} onPress={() => go('digimon', { name: n })} style={s.chip}>
+          <Text style={{ color: C.snow, fontWeight: '700' }}>{n} ›</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function DigimonDetail({ name, go }) {
   const d = digidex.find((x) => x.name === name);
   if (!d) return <Text style={font.body}>Not found.</Text>;
   return (
@@ -375,11 +398,13 @@ export function DigimonDetail({ name }) {
       <Text style={font.h1}>{d.name}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 10 }}>
         {d.dlc ? <DlcBadge /> : null}
+        {d.stage ? <Badge label={d.stage} color={C.bg2} text={C.gold} /> : null}
         {d.attribute ? <Badge label={d.attribute.toUpperCase()} color={C.cardHi} text={C.ice} /> : null}
         {d.games.map((g) => <Badge key={g} label={GAME_LABEL[g]} color={C.cardHi} text={GAMES[g].color} />)}
       </View>
       {d.dlc ? <Note color={C.dlc}>DLC Digimon · {d.dlcPack}. Needs that pack installed.</Note> : null}
       <Section title="How to get it">
+        {d.notes.length === 0 ? <Text style={font.small}>Digivolve it from one of the Digimon below.</Text> : null}
         {d.notes.map((n, i) => (
           <Card key={i} accent={GAMES[n.game].color}>
             <Text style={[font.small, { color: GAMES[n.game].color, marginBottom: 4 }]}>{GAME_LABEL[n.game]}</Text>
@@ -387,9 +412,18 @@ export function DigimonDetail({ name }) {
           </Card>
         ))}
       </Section>
-      <Section title="Moves & digivolutions">
-        <Card><Text style={font.body}>Moves, digivolution paths and requirements for this Digimon are coming in an update.</Text></Card>
-      </Section>
+      {d.from || d.to ? (
+        <Section title="Digivolutions (Time Stranger)">
+          <Card accent={C.ice}>
+            <Text style={[s.label, { marginBottom: 6 }]}>⬅ DIGIVOLVES FROM</Text>
+            <EvoChips names={d.from} go={go} />
+            <Text style={[s.label, { marginTop: 10, marginBottom: 6 }]}>➡ DIGIVOLVES TO</Text>
+            <EvoChips names={d.to} go={go} />
+          </Card>
+          <Note color={C.ice}>Exact requirements (level, stats, Agent Rank, personality) show in-game on the Digivolve screen. They'll be added here in a later update.</Note>
+        </Section>
+      ) : null}
+
     </View>
   );
 }

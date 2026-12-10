@@ -235,10 +235,10 @@ export const dungeonList = [
     id: 'sur3', type: 'Survive', name: 'Survive to the End 3',
     where: 'Abyss Sanctuary (Present Day), far east / bottom-right dead end.',
     rec: 'Ultimates level 30–40 are enough.',
-    enemies: 'Shellmon, Ganimon, MegaSeadramon, Gekomon',
+    enemies: 'Shellmon, Ganimon, WaruSeadramon, Gekomon',
     boss: { name: 'Sharkmon (final spawn)' },
     steps: [
-      'Careful: MegaSeadramon can leave the arena and rush you if you stand still. Keep an eye on it and reposition.',
+      'Careful: WaruSeadramon can leave the arena and rush you if you stand still. Keep an eye on it and reposition.',
       'Otherwise use the normal corner strategy.',
     ],
     bonusReward: 'Talent Awakening Booster x3',

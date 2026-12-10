@@ -4,6 +4,7 @@ import { tsStarters, tsDungeons, tsBosses } from './timeStranger';
 import { tsDlc } from './dlc';
 import { csStarters, hmStarters } from './cyberSleuth';
 import { areas } from './areas';
+import { tsEvolutions } from './tsEvolutions';
 
 const db = {};
 function add(name, game, note, extra = {}) {
@@ -32,6 +33,26 @@ areas.forEach((a) => a.subs.forEach((z) => z.digimon.forEach((d) => {
 })));
 csStarters.options.forEach((s) => add(s.name, 'CS', `Starter choice in the Prologue. ${s.note}`));
 hmStarters.options.forEach((s) => add(s.name, 'HM', 'Starter choice at the beginning of the game.'));
+
+// Digivolution paths
+const STAGE_ORDER = ['In-Training I', 'In-Training II', 'Rookie', 'Champion', 'Ultimate', 'Mega', 'Mega+ / Special'];
+tsEvolutions.forEach(([name, stage, from, to]) => {
+  add(name, 'TS');
+  const e = db[name.toLowerCase()];
+  e.stage = stage; e.from = from; e.to = to;
+});
+tsEvolutions.forEach(([name, , , to]) => to.forEach((t) => {
+  const k = t.toLowerCase();
+  if (!db[k] || !db[k].stage) {
+    add(t, 'TS');
+    const e = db[k];
+    e.stage = 'Mega+ / Special';
+    e.from = e.from || [];
+    if (!e.from.includes(name)) e.from.push(name);
+    e.to = e.to || [];
+  }
+}));
+export const STAGES = STAGE_ORDER;
 
 export const digidex = Object.values(db).sort((a, b) => a.name.localeCompare(b.name));
 export const GAME_LABEL = { TS: 'Time Stranger', CS: 'Cyber Sleuth', HM: "Hacker's Memory" };
