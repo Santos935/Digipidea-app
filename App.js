@@ -6,11 +6,11 @@ import { C } from './src/theme';
 import {
   Home, Game, ComingSoon, Starters, Walkthrough, Bosses, Cards, Checklist, Dlc, Digidex, DigimonDetail,
 } from './src/screens';
-import { DungeonCenter, DungeonDetail, DungeonType, UltimateBattles } from './src/dungeonScreens';
+import { DungeonCenter, DungeonDetail, DungeonType, UltimateBattles, Areas, AreaDetail } from './src/dungeonScreens';
 
 const SCREENS = {
   home: Home, game: Game, soon: ComingSoon, starters: Starters, walkthrough: Walkthrough, bosses: Bosses,
-  dungeons: DungeonCenter, dungeon: DungeonDetail, dungeonType: DungeonType, ultimateBattles: UltimateBattles, cards: Cards, checklist: Checklist, dlc: Dlc, digidex: Digidex, digimon: DigimonDetail,
+  dungeons: DungeonCenter, dungeon: DungeonDetail, dungeonType: DungeonType, ultimateBattles: UltimateBattles, areas: Areas, area: AreaDetail, cards: Cards, checklist: Checklist, dlc: Dlc, digidex: Digidex, digimon: DigimonDetail,
 };
 
 export default function App() {

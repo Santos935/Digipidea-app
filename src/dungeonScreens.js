@@ -5,6 +5,7 @@ import { Card, Section, Bullet, Badge, Expand, Check, Progress, Note } from './u
 import { useChecked } from './storage';
 import { achievementGuide, typeGuides, dungeonList, ultimateBattles } from './data/dungeons';
 import { tsDungeonOrder } from './data/timeStranger';
+import { areas } from './data/areas';
 
 const TYPE_ICON = { Protect: '🍖', 'Time Attack': '⏱️', Survive: '🛡️', Speed: '🏁', 'Fight Ultimate': '⚔️' };
 const TYPES = ['Protect', 'Time Attack', 'Survive', 'Speed', 'Fight Ultimate'];
@@ -213,8 +214,69 @@ const s = StyleSheet.create({
   label: { color: C.gold, fontWeight: '900', letterSpacing: 1.5, fontSize: 12, marginBottom: 6 },
   inl: { color: C.gold, fontWeight: '800' },
   step: { flexDirection: 'row', marginBottom: 10 },
+  chip: { backgroundColor: C.cardHi, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, marginRight: 6, marginBottom: 6, borderWidth: 1, borderColor: C.border },
   stepNum: {
     width: 24, height: 24, borderRadius: 12, backgroundColor: C.blue, color: C.snow,
     textAlign: 'center', lineHeight: 24, fontWeight: '900', marginRight: 10, fontSize: 12, overflow: 'hidden',
   },
 });
+
+/* ---------------- Areas (where to find Digimon) ---------------- */
+
+export function Areas({ go }) {
+  return (
+    <View>
+      <Text style={font.h1}>🗺️ Areas</Text>
+      <Text style={[font.body, { marginVertical: 12 }]}>Which Digimon live in each area, every chest, and the bosses you meet there. Spawns can change as the story moves on.</Text>
+      {areas.map((a) => (
+        <Card key={a.id} onPress={() => go('area', { id: a.id })} accent={C.ice}>
+          <Text style={font.h3}>{a.name}</Text>
+          <Text style={font.small}>{a.when} · {a.subs.length} zone{a.subs.length > 1 ? 's' : ''}</Text>
+        </Card>
+      ))}
+    </View>
+  );
+}
+
+export function AreaDetail({ id, go }) {
+  const a = areas.find((x) => x.id === id);
+  if (!a) return null;
+  return (
+    <View>
+      <Text style={font.h1}>{a.name}</Text>
+      <Text style={[font.small, { marginBottom: 12 }]}>{a.when}</Text>
+      {a.note ? <Note color={C.ice}>{a.note}</Note> : null}
+      {a.bosses ? (
+        <Section title="Bosses">
+          {a.bosses.map((b) => (
+            <Card key={b.name} accent={C.warn}>
+              <Text style={font.h3}>{b.name}</Text>
+              <Text style={[font.body, { marginTop: 4 }]}>{b.info}</Text>
+            </Card>
+          ))}
+        </Section>
+      ) : null}
+      <Section title="Zones">
+        {a.subs.map((z, i) => (
+          <Expand key={z.name} initial={i === 0} title={z.name} right={<Badge label={`${z.digimon.length} Digimon`} color={C.cardHi} text={C.ice} />}>
+            {z.digimon.length ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
+                {z.digimon.map((d) => (
+                  <Pressable key={d} onPress={() => go('digimon', { name: d.replace(/ \(rare\)$/, '') })} style={s.chip}>
+                    <Text style={{ color: C.snow, fontWeight: '700' }}>{d}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : <Text style={font.small}>No wild Digimon listed.</Text>}
+            {z.items.length ? (
+              <>
+                <Text style={[s.label, { marginTop: 6 }]}>CHESTS & ITEMS</Text>
+                {z.items.map((it) => <Bullet key={it} color={C.gold}>{it}</Bullet>)}
+              </>
+            ) : null}
+          </Expand>
+        ))}
+      </Section>
+    </View>
+  );
+}

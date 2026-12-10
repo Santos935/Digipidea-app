@@ -3,6 +3,7 @@
 import { tsStarters, tsDungeons, tsBosses } from './timeStranger';
 import { tsDlc } from './dlc';
 import { csStarters, hmStarters } from './cyberSleuth';
+import { areas } from './areas';
 
 const db = {};
 function add(name, game, note, extra = {}) {
@@ -25,6 +26,10 @@ tsBosses.forEach((b) => {
   });
 });
 tsDlc.forEach((p) => p.digimon.forEach((n) => add(n, 'TS', `DLC from "${p.pack}". ${p.how}`, { dlc: true, dlcPack: p.pack })));
+areas.forEach((a) => a.subs.forEach((z) => z.digimon.forEach((d) => {
+  const n = d.replace(/ \(rare\)$/, '');
+  add(n, 'TS', `Found in ${a.name}: ${z.name}${/rare/.test(d) ? ' (rare spawn)' : ''}.`);
+})));
 csStarters.options.forEach((s) => add(s.name, 'CS', `Starter choice in the Prologue. ${s.note}`));
 hmStarters.options.forEach((s) => add(s.name, 'HM', 'Starter choice at the beginning of the game.'));
 

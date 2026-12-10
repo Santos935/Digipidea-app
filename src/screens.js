@@ -49,6 +49,10 @@ export function Home({ go }) {
           <Text style={font.h3}>🔎 Digidex</Text>
           <Text style={font.small}>Search Digimon across all three games, with DLC marked</Text>
         </Card>
+        <Card onPress={() => go('areas')} accent={C.ice}>
+          <Text style={font.h3}>🗺️ Time Stranger areas</Text>
+          <Text style={font.small}>Which Digimon appear where, plus every chest</Text>
+        </Card>
         <Card onPress={() => go('checklist')} accent={C.gold}>
           <Text style={font.h3}>🏆 Time Stranger 100% checklist</Text>
           <Text style={font.small}>Track your completion. Saved on your phone</Text>
@@ -71,6 +75,7 @@ export function Game({ game, go }) {
       ? [
           ['starters', '🐾 Starter partners'],
           ['walkthrough', '📜 Walkthrough (42 missions)'],
+          ['areas', '🗺️ Areas: Digimon & chests'],
           ['bosses', '⚔️ Bosses & weaknesses'],
           ['dungeons', '🌀 Dungeon Center (all 20 + super bosses)'],
           ['cards', '🃏 Card Battle (JUCG)'],
