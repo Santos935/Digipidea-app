@@ -142,10 +142,19 @@ export const tsCardBattle = {
   },
 };
 
+export const tsMissableNotes = [
+  'Agent Skills can\'t be refunded. Save before spending Anomaly Points so you can reload if you regret it.',
+  'Your starter choice isn\'t missable: the other two can be converted later.',
+  'Difficulty, name and gender can be changed any time in Options.',
+  'After the credits, loading your cleared save puts you right before the final boss, so you can finish side content.',
+];
+
 export const tsChecklist = [
   { id: 'story', group: 'Story', text: 'Beat the main story (42 missions)' },
   { id: 'megaplus', group: 'Story', text: 'Beat the main story on Mega+ difficulty (unlocks after your first clear; no escaping and no items in battle). Trophy: "The Pinnacle of Existence"' },
-  { id: 'side', group: 'Missions', text: 'Complete ALL side missions. Some are missable, so do them before pushing the story forward' },
+  { id: 'side', group: 'Missions', text: 'Complete ALL side missions. None are lost forever: some just pause during certain story points and come back once you can return to their area' },
+  { id: 'olympos', group: 'Post-game', text: 'Load your cleared save (it resumes right before the final boss) and do the Olympos XII side quest in Akihabara: A Certain Alley' },
+  { id: 'ngplus', group: 'Post-game', text: 'Optional: start New Game+ (unlocks the Mega and Mega+ difficulties)' },
   { id: 'colosseum', group: 'Missions', text: 'Beat every opponent in the Paradise Colosseum' },
   { id: 'dungeons', group: 'Dungeons', text: 'Clear all 20 Outer Dungeons (trophy: "Problem Solver")' },
   { id: 'ultimate', group: 'Dungeons', text: 'Optional: beat The Ultimate Battle in the In-Between Theatre' },

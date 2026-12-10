@@ -6,6 +6,7 @@ import { csStarters, hmStarters } from './cyberSleuth';
 import { areas } from './areas';
 import { tsEvolutions } from './tsEvolutions';
 import { csChapters, hmDigimonLocations } from './csStory';
+import { armorHybrid } from './tsItems';
 
 const db = {};
 function add(name, game, note, extra = {}) {
@@ -39,11 +40,20 @@ csStarters.options.forEach((s) => add(s.name, 'CS', `Starter choice in the Prolo
 hmStarters.options.forEach((s) => add(s.name, 'HM', 'Starter choice at the beginning of the game.'));
 
 // Digivolution paths
-const STAGE_ORDER = ['In-Training I', 'In-Training II', 'Rookie', 'Champion', 'Ultimate', 'Mega', 'Mega+ / Special'];
+const STAGE_ORDER = ['In-Training I', 'In-Training II', 'Rookie', 'Champion', 'Ultimate', 'Mega', 'Mega+ / Special', 'Armor', 'Hybrid'];
 tsEvolutions.forEach(([name, stage, from, to]) => {
   add(name, 'TS');
   const e = db[name.toLowerCase()];
   e.stage = stage; e.from = from; e.to = to;
+});
+armorHybrid.forEach(([name, stage, from, to, req]) => {
+  add(name, 'TS');
+  const e = db[name.toLowerCase()];
+  e.stage = stage; e.from = from; e.to = to; e.req = req;
+  from.forEach((f) => {
+    const p = db[f.toLowerCase()];
+    if (p) { p.to = p.to || []; if (!p.to.includes(name)) p.to.push(name); }
+  });
 });
 tsEvolutions.forEach(([name, , , to]) => to.forEach((t) => {
   const k = t.toLowerCase();

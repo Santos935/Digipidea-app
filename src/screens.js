@@ -4,12 +4,13 @@ import { C, font } from './theme';
 import { Card, Section, Bullet, Badge, DlcBadge, Expand, Check, Progress, Note } from './ui';
 import { useChecked } from './storage';
 import {
-  tsOverview, tsStarters, tsMissions, tsBosses, tsCardBattle, tsChecklist,
+  tsOverview, tsStarters, tsMissions, tsBosses, tsCardBattle, tsChecklist, tsMissableNotes,
 } from './data/timeStranger';
 import { tsDlc, tsDlcNote } from './data/dlc';
 import { csOverview, csStarters, hmOverview, hmStarters } from './data/cyberSleuth';
 import { digidex, GAME_LABEL, STAGES } from './data/digimon';
 import { csChapters, csBossTips, hmChapters, hmOverviewExtra } from './data/csStory';
+import { craftingUnlock, digiEggs, spirits, armorHybrid } from './data/tsItems';
 
 export const GAMES = {
   TS: { overview: tsOverview, starters: tsStarters, color: C.gold },
@@ -81,6 +82,7 @@ export function Game({ game, go }) {
           ['dungeons', '🌀 Dungeon Center (all 20 + super bosses)'],
           ['cards', '🃏 Card Battle (JUCG)'],
           ['checklist', '🏆 100% checklist'],
+          ['eggs', '🥚 Digi-Eggs & Spirits (Armor/Hybrid)'],
           ['dlc', '💠 DLC Digimon'],
           ['digidex', '🔎 Digidex'],
         ]
@@ -195,6 +197,44 @@ export function Walkthrough({ go }) {
           <Check checked={done.has(m.n)} onToggle={() => toggle(m.n)}>Mission complete</Check>
         </Expand>
       ))}
+    </View>
+  );
+}
+
+/* ---------------- Digi-Eggs & Spirits ---------------- */
+export function EggsSpirits({ go }) {
+  return (
+    <View>
+      <Text style={font.h1}>Digi-Eggs & Spirits</Text>
+      <Text style={[font.small, { marginBottom: 12 }]}>Armor and Hybrid digivolutions in Time Stranger</Text>
+      <Section title="How crafting works"><Card accent={C.gold}>{craftingUnlock.map((c, i) => <Bullet key={i}>{c}</Bullet>)}</Card></Section>
+      <Section title="Spirits (Hybrid)">
+        {spirits.map((sp) => (
+          <Card key={sp.name} accent={sp.name.includes('Light') ? C.violet : C.warn}>
+            <Text style={font.h3}>{sp.name}</Text>
+            <Text style={[font.body, { marginTop: 4 }]}><Text style={s.label}>Materials: </Text>{sp.mats} · 10,000 yen</Text>
+            <Text style={[font.body, { marginTop: 4 }]}><Text style={s.label}>Unlocks: </Text>{sp.evo}</Text>
+            <Text style={[font.small, { marginTop: 4 }]}>🛒 {sp.where}</Text>
+          </Card>
+        ))}
+      </Section>
+      <Section title="Digi-Eggs (Armor)">
+        {digiEggs.map((e) => (
+          <Card key={e.name}>
+            <Text style={font.h3}>{e.name}</Text>
+            <Text style={[font.body, { marginTop: 4 }]}><Text style={s.label}>Materials: </Text>{e.mats} · 10,000 yen</Text>
+            <Text style={[font.body, { marginTop: 4 }]}><Text style={s.label}>Unlocks: </Text>{e.evo} (Agent Rank {e.rank}+)</Text>
+          </Card>
+        ))}
+      </Section>
+      <Section title="All Armor & Hybrid Digimon">
+        {armorHybrid.map(([n, st, from, , req]) => (
+          <Card key={n} onPress={() => go('digimon', { name: n })} accent={st === 'Armor' ? C.gold : C.violet}>
+            <Text style={font.h3}>{n} ›</Text>
+            <Text style={font.small}>{st} · from {from.join(' / ')} · {req}</Text>
+          </Card>
+        ))}
+      </Section>
     </View>
   );
 }
@@ -369,6 +409,9 @@ export function Checklist({ go }) {
       <Card onPress={() => go('dungeons')} accent={C.ice}>
         <Text style={font.h3}>Open the Dungeon Center ›</Text>
       </Card>
+      <Section title="Missables? Good news">
+        <Card accent={C.good}>{tsMissableNotes.map((m, i) => <Bullet key={i} color={C.good}>{m}</Bullet>)}</Card>
+      </Section>
       <Note>Guides disagree on whether the 3 paid DLC Halls (EXP, Gold, Materials) count toward 100%. They're endless grinding rooms, so most players don't count them.</Note>
     </View>
   );
@@ -498,6 +541,7 @@ export function DigimonDetail({ name, go }) {
             <Text style={[s.label, { marginTop: 10, marginBottom: 6 }]}>➡ DIGIVOLVES TO</Text>
             <EvoChips names={d.to} go={go} />
           </Card>
+          {d.req ? <Note color={C.gold}>Requirement: {d.req}</Note> : null}
           <Note color={C.ice}>Exact requirements (level, stats, Agent Rank, personality) show in-game on the Digivolve screen. They'll be added here in a later update.</Note>
         </Section>
       ) : null}
