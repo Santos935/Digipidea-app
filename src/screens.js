@@ -159,6 +159,7 @@ export function Walkthrough({ go }) {
             <View>
               <Text style={[font.small, { color: C.gold }]}>MISSION {m.n}</Text>
               <Text style={font.h3}>{m.name}</Text>
+              {m.area ? <Text style={font.small}>📍 {m.area}</Text> : null}
             </View>
           }
         >
