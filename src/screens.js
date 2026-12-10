@@ -9,6 +9,7 @@ import {
 import { tsDlc, tsDlcNote } from './data/dlc';
 import { csOverview, csStarters, hmOverview, hmStarters } from './data/cyberSleuth';
 import { digidex, GAME_LABEL, STAGES } from './data/digimon';
+import { csChapters, csBossTips, hmChapters, hmOverviewExtra } from './data/csStory';
 
 export const GAMES = {
   TS: { overview: tsOverview, starters: tsStarters, color: C.gold },
@@ -83,13 +84,18 @@ export function Game({ game, go }) {
           ['dlc', '💠 DLC Digimon'],
           ['digidex', '🔎 Digidex'],
         ]
+      : game === 'CS'
+      ? [
+          ['starters', '🐾 Starter partners'],
+          ['chapters', '📜 Walkthrough (Prologue + 20 chapters)'],
+          ['csBosses', '⚔️ Bosses & weaknesses'],
+          ['digidex', '🔎 Digidex'],
+        ]
       : [
           ['starters', '🐾 Starter partners'],
+          ['chapters', '📜 Walkthrough (18 chapters)'],
+          ['hm100', '🏆 100%, memories & missables'],
           ['digidex', '🔎 Digidex'],
-          ['soon', '📜 Walkthrough'],
-          ['soon', '⚔️ Bosses & weaknesses'],
-          ['soon', '🧪 Moves & items'],
-          ['soon', '💠 DLC Digimon'],
         ];
   return (
     <View>
@@ -189,6 +195,78 @@ export function Walkthrough({ go }) {
           <Check checked={done.has(m.n)} onToggle={() => toggle(m.n)}>Mission complete</Check>
         </Expand>
       ))}
+    </View>
+  );
+}
+
+/* ---------------- CS / HM chapters ---------------- */
+export function Chapters({ game }) {
+  const list = game === 'CS' ? csChapters : hmChapters;
+  const [done, toggle] = useChecked(`${game}-chapters`);
+  return (
+    <View>
+      <Text style={font.h1}>Walkthrough</Text>
+      <Text style={[font.small, { marginBottom: 12 }]}>{GAMES[game].overview.short} · tap a chapter to open it</Text>
+      <Progress value={done.size} total={list.length} />
+      {list.map((c) => (
+        <Expand
+          key={c.n}
+          accent={done.has(c.n) ? C.gold : C.border}
+          title={
+            <View>
+              <Text style={[font.small, { color: GAMES[game].color }]}>{c.n === 0 ? 'PROLOGUE' : `CHAPTER ${c.n}`}</Text>
+              <Text style={font.h3}>{c.name}</Text>
+              {c.area ? <Text style={font.small}>📍 {c.area}</Text> : null}
+            </View>
+          }
+        >
+          {c.steps ? c.steps.map((st, i) => (
+            <View key={i} style={s.step}><Text style={s.stepNum}>{i + 1}</Text><Text style={[font.body, { flex: 1 }]}>{st}</Text></View>
+          )) : <Note color={C.ice}>Detailed steps for this chapter are coming in a later update. Follow the red (story) case on the board.</Note>}
+          {c.tips ? c.tips.map((tp, i) => <Bullet key={i} color={C.gold}>{tp}</Bullet>) : null}
+          {c.bosses ? (
+            <View style={{ marginTop: 6 }}>
+              <Text style={[s.label, { marginBottom: 4 }]}>BOSSES</Text>
+              {c.bosses.map((b) => <Bullet key={b} color={C.warn}>{b}{csBossTips[b] ? ` · ${csBossTips[b]}` : ''}</Bullet>)}
+            </View>
+          ) : null}
+          {c.digimon ? (
+            <View style={{ marginTop: 6 }}>
+              <Text style={[s.label, { marginBottom: 4 }]}>DIGIMON HERE</Text>
+              {Object.entries(c.digimon).map(([area, ds]) => <Bullet key={area}>{area}: {ds.join(', ')}</Bullet>)}
+            </View>
+          ) : null}
+          <Check checked={done.has(c.n)} onToggle={() => toggle(c.n)}>Chapter complete</Check>
+        </Expand>
+      ))}
+    </View>
+  );
+}
+
+export function CsBosses() {
+  const rows = [];
+  csChapters.forEach((c) => (c.bosses || []).forEach((b) => rows.push({ b, c })));
+  return (
+    <View>
+      <Text style={font.h1}>Cyber Sleuth bosses</Text>
+      <Note color={C.ice}>Vaccine hits Virus for double damage, Virus hits Data, Data hits Vaccine. Check every boss with Analyze, then bring the right attribute.</Note>
+      {rows.map(({ b, c }, i) => (
+        <Card key={i} accent={csBossTips[b] ? C.warn : C.border}>
+          <Text style={font.h3}>{b}</Text>
+          <Text style={font.small}>{c.n === 0 ? 'Prologue' : `Chapter ${c.n}`} · {c.name}</Text>
+          {csBossTips[b] ? <Text style={[font.body, { marginTop: 6 }]}>{csBossTips[b]}</Text> : null}
+        </Card>
+      ))}
+    </View>
+  );
+}
+
+export function Hm100() {
+  return (
+    <View>
+      <Text style={font.h1}>Hacker's Memory 100%</Text>
+      <Section title="Good to know"><Card>{hmOverviewExtra.facts.map((f, i) => <Bullet key={i}>{f}</Bullet>)}</Card></Section>
+      <Section title="Missables"><Card accent={C.warn}>{hmOverviewExtra.missables.map((f, i) => <Bullet key={i} color={C.warn}>{f}</Bullet>)}</Card></Section>
     </View>
   );
 }

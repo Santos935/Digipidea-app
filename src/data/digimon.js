@@ -5,6 +5,7 @@ import { tsDlc } from './dlc';
 import { csStarters, hmStarters } from './cyberSleuth';
 import { areas } from './areas';
 import { tsEvolutions } from './tsEvolutions';
+import { csChapters, hmDigimonLocations } from './csStory';
 
 const db = {};
 function add(name, game, note, extra = {}) {
@@ -31,6 +32,9 @@ areas.forEach((a) => a.subs.forEach((z) => z.digimon.forEach((d) => {
   const n = d.replace(/ \(rare\)$/, '');
   add(n, 'TS', `Found in ${a.name}: ${z.name}${/rare/.test(d) ? ' (rare spawn)' : ''}.`);
 })));
+csChapters.forEach((c) => Object.entries(c.digimon || {}).forEach(([area, ds]) => ds.forEach((d) =>
+  add(d, 'CS', `Found in ${area} (${c.n === 0 ? 'Prologue' : `Chapter ${c.n}`}).`))));
+hmDigimonLocations.forEach(([d, where]) => add(d, 'HM', `Found in ${where}.`));
 csStarters.options.forEach((s) => add(s.name, 'CS', `Starter choice in the Prologue. ${s.note}`));
 hmStarters.options.forEach((s) => add(s.name, 'HM', 'Starter choice at the beginning of the game.'));
 

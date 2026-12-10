@@ -37,8 +37,8 @@ export const hmOverview = {
 export const hmStarters = {
   intro: 'At the start you choose one of three partners. You\'ll digivolve and de-digivolve them a lot, so the choice isn\'t permanent.',
   options: [
-    { name: 'Betamon', note: '' },
-    { name: 'Tentomon', note: '' },
-    { name: 'Gotsumon', note: '' },
+    { name: 'Betamon', note: 'Virus attribute, Water element.' },
+    { name: 'Tentomon', note: 'Vaccine attribute, Plant element.' },
+    { name: 'Gotsumon', note: 'Data attribute, Earth element.' },
   ],
 };
